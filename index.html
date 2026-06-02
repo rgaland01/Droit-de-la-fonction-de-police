@@ -247,7 +247,7 @@ function setFriends(a){lset(FRKEY,JSON.stringify(a))}
 function myCode(){try{return btoa(unescape(encodeURIComponent(JSON.stringify({n:S.name||'Joueur',b:S.best,t:S.trophies}))))}catch(e){return ''}}
 function addCodes(txt){let n=0;(txt||'').split(/[\s,]+/).filter(Boolean).forEach(code=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(o&&o.n){let fr=getFriends();const e={name:String(o.n).slice(0,16),best:+o.b||0,trophies:+o.t||0,ts:Date.now()};const i=fr.findIndex(x=>x.name===e.name);if(i>=0)fr[i]=e;else fr.push(e);setFriends(fr);n++}}catch(e){}});return n}
 async function rank(){await pushLB();await onlineSync(false);await renderRank();
- if(syncCfg()&&!rankTimer){rankTimer=setInterval(async()=>{if(cur!=='rank'){clearInterval(rankTimer);rankTimer=null;return}await onlineSync(true);await renderRank()},60000)}}
+ if(syncCfg()&&!rankTimer){rankTimer=setInterval(async()=>{if(cur!=='rank'){clearInterval(rankTimer);rankTimer=null;return}await onlineSync(true);await renderRank()},300000)}}
 async function gatherRows(){let rows=[];let keys=await slist('lb:',true);for(const k of keys){try{const v=await sget(k,true);if(v)rows.push(JSON.parse(v))}catch(e){}}
  getFriends().forEach(f=>rows.push(f));Object.values(_online).forEach(f=>{if(f&&f.name)rows.push(f)});
  if(S.name)rows.push({name:S.name,best:S.best,trophies:S.trophies});return rows}
@@ -271,7 +271,7 @@ function rankRender(rows){_rows=rows;const byStreak=lbView==='streak';
   h+='<div class="lbrow" style="'+(me?'border-color:var(--or)':'')+'"><div class="rk">'+(i+1)+'</div><div><div style="font-weight:900">'+esc(r.name)+(me?' (toi)':'')+'</div><div class="note">'+sub+'</div></div><div class="me"><div style="font-family:Lilita One;font-size:19px;color:'+(byStreak?'var(--feu)':'var(--or)')+'">'+main+'</div></div></div>'});
  const synced=!!syncCfg();
  h+='<div style="height:12px"></div><button class="btn ghost bigbtn" onclick="askName(1)">✏️ Changer de pseudo</button>';
- h+='<div class="note" style="margin-top:10px">'+(synced?'🔗 <b>Classement en ligne actif</b> : il s\'actualise tout seul toutes les 60 s pour tout le monde. Données partagées : pseudo + record + trophées uniquement.':'⚠️ Classement en ligne inactif.')+'</div>';
+ h+='<div class="note" style="margin-top:10px">'+(synced?'🔗 <b>Classement en ligne actif</b> : il s\'actualise à l\'ouverture de l\'onglet puis toutes les 5 minutes. Données partagées : pseudo + record + trophées uniquement.':'⚠️ Classement en ligne inactif.')+'</div>';
  document.getElementById('app').innerHTML=h}
 // ---------- NAME / MODAL ----------
 function askName(ch){let h='<div class="center"><div style="font-size:46px">🪪</div><div class="tt" style="font-size:22px;margin-top:4px">'+(ch?'Changer de pseudo':'Bienvenue, joueur !')+'</div><div class="note" style="margin:8px 0">Pseudo pour le classement (visible par tes potes).</div><input class="inp" id="nm" maxlength="16" placeholder="Ton pseudo" value="'+esc(S.name||'')+'"><button class="btn bigbtn" onclick="saveName()">C\'est parti 🚀</button></div>';openM(h);setTimeout(()=>{const e=document.getElementById('nm');if(e)e.focus()},100)}
